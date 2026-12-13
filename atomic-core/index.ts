@@ -44,11 +44,28 @@ export {
   type MeshLatencyResult,
 } from './estimate_mesh_latency';
 
+export {
+  handleEventLog,
+  type EventLogEntry,
+  type EventLogPayload,
+  type EventLogResult,
+} from './p2p_event_log';
+
+export {
+  stabilizeGeoPoint,
+  type GeoPoint,
+  type GeoStabilizerPayload,
+  type GeoStabilizerConfig,
+  type GeoStabilizerResult,
+} from './geo_stabilizer';
+
 import { evaluateThreshold } from './evaluate_threshold';
 import { mergeGossipMessages } from './p2p_gossip_merge';
 import { codecAcousticFsk } from './acoustic_fsk_codec';
 import { evaluateAckRetry } from './p2p_ack_retry';
 import { estimateMeshLatency } from './estimate_mesh_latency';
+import { handleEventLog } from './p2p_event_log';
+import { stabilizeGeoPoint } from './geo_stabilizer';
 import { AtomicModule } from './types';
 
 // AI Orchestrator や Human-IF がモジュールID文字列から動的に呼び出すための標準レジストリ
@@ -58,4 +75,6 @@ export const ATOMIC_REGISTRY: Record<string, AtomicModule<any, any, any>> = {
   acoustic_fsk_codec: codecAcousticFsk,
   p2p_ack_retry: evaluateAckRetry,
   estimate_mesh_latency: estimateMeshLatency,
+  p2p_event_log: handleEventLog,
+  geo_stabilizer: stabilizeGeoPoint,
 };

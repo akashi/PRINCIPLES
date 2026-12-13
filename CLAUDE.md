@@ -20,10 +20,11 @@ Maintain strict separation across these directories:
 
 ---
 
-## 3. Atomic Core & Claude Code Readiness (Articles II & III)
+## 3. Atomic Core & Mandatory Dependency Audit (Articles II, III, VII)
 * **Single Responsibility:** 1 file in `atomic-core/` = 1 clear function/unit with strict input/output types.
+* **Zero Hidden Dependencies:** Modules in `atomic-core/` MUST NOT import external packages or other `atomic-core/` modules (except `./types`). Forbidden APIs inside `atomic-core/`: `window`, `document`, `navigator`, `node:*`, `setTimeout`, `Date.now()`, `Math.random()`. Inject time/randomness via `payload` or `config`.
+* **Mandatory Dependency Audit in Tests:** Every unit test in `tests/` MUST include an automated dependency audit (e.g., inspecting source imports and forbidden APIs, or verifying pure deterministic execution) alongside functional tests.
 * **Protect Verified Assets:** Any module in `atomic-core/` with passing tests (`tests/`) is a **Verified Asset (Black Box)**. Never alter its internal code unless explicitly ordered; only `import` and call its public API.
-* **Self-Testable Units:** Write standalone unit tests (`tests/`) for every core module so CLI agents (like Claude Code) can automatically run test commands and verify zero regressions.
 
 ---
 

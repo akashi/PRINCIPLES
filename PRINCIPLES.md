@@ -69,5 +69,27 @@ Simultaneously, it shall reject excessive external dependencies and loss of data
 
 ---
 
+## Article VI: Granularity and the 150-Line Constraint
+### 第六条：ファイル粒度と150行制限の宣言
+
+Every specification document and code file generated or maintained within this architecture shall be strictly bounded to a maximum of **150 lines**.
+If any file exceeds 150 lines, it shall be immediately decomposed into smaller, cohesive modules or sub-specifications—ensuring optimal AI context processing, zero truncation, and effortless human comprehension.
+
+本アーキテクチャにおいて生成・管理されるすべての仕様書およびコードファイルは、**1ファイルあたり最大150行以内**に厳格に制限する。
+150行を超える場合は即座に責務やフェーズごとに分割管理し、AIのコンテキスト最適化・出力欠損の防止・人間の直感的な可読性を常に維持する。
+
+---
+
+## Article VII: Mandatory Dependency Audit During Testing
+### 第七条：テスト時の依存関係チェックの宣言
+
+Verification testing shall not only validate functional accuracy, but MUST also audit and confirm **zero hidden dependencies**.
+Every `atomic-core` module shall be verified to be free of external packages, environment-specific APIs (`window`, `node:*`, timers), and cross-module coupling—guaranteeing true portability across any platform or language.
+
+単体テストおよび検証プロセスにおいては、ロジックの動作精度だけでなく**「隠れた依存関係がゼロであることの監査（Dependency Audit）」**を必須とする。
+すべての `atomic-core` モジュールが外部パッケージ、環境固有API（`window` や `node:*`、タイマー等）、他モジュールへの密結合を一切持たないことをテスト時に証明し、あらゆる環境への完全な移植性を保証する。
+
+---
+
 **Declared on:** December 13, 2026  
 **© 2026 mitsuhiro.akashi**
