@@ -1,4 +1,6 @@
 {
-  "buildCommand": "",
-  "outputDirectory": "human-if/ui"
+  "framework": null,
+  "buildCommand": null,
+  "outputDirectory": "human-if/ui",
+  "cleanUrls": true
 }
