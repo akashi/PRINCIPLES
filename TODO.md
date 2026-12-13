@@ -1,38 +1,41 @@
 # Project Roadmap & TODO List (RHIA v1.0)
 **Architecture: Reusable & Human-Interface Architecture (© 2026 mitsuhiro.akashi)**
 
-本リストは、RHIA規格の立ち上げからリファレンス実装、そして外部公開・標準化までの実行タスクを管理します（すべてのファイルは150行以内を厳守）。
+本リストは、RHIA規格の立ち上げからオフラインP2P・超音波メッシュ基盤の構築、および世界への標準化公開までのタスクを管理します（全ファイル150行以内）。
 
 ---
 
 ## Phase 1: 規格ドキュメントの整備（Foundation）
-- [x] `MANIFESTO.md` の作成（6箇条の思想宣言・150行制限の明文化）
-- [x] `ATOMIC_STANDARD.md` の作成（統一入出力 `payload`/`config`/`trace` 規格）
-- [x] `CLAUDE.md` の作成（Google AIモード / Claude Code 共通ガードレール）
-- [x] `DIRECTORY_TEMPLATE.md` の作成（3層分離ディレクトリ構成テンプレ）
-- [x] `README.md` の作成（規格の玄関口・導入ガイド）
-- [ ] ローカル環境にプロジェクトフォルダを作成し、上記5ファイルを保存する
+- [x] `MANIFESTO.md`（6箇条の思想宣言・150行制限の明文化）
+- [x] `ATOMIC_STANDARD.md`（統一入出力 `payload`/`config`/`trace` 規格）
+- [x] `CLAUDE.md`（Google AIモード / Claude Code 共通ガードレール）
+- [x] `DIRECTORY_TEMPLATE.md`（TypeScript完全確定版・3層ディレクトリ構成）
+- [x] `README.md`（規格の玄関口・導入ガイド）
+- [x] `LICENSE`（MIT License）および `.gitignore` の作成
 
 ---
 
-## Phase 2: リファレンス実装 第1号（Atomic Core Prototype）
-世界標準として軽量・高速・ゼロ依存の TypeScript（Pure ESM）で最初の3点セットを構築する。
-- [x] `docs/02_CORE_MODULES.md`（`evaluate_threshold` モジュールのI/O仕様書）
-- [ ] `atomic-core/evaluate_threshold.schema.json`（契約スキーマ・150行以内）
-- [ ] `atomic-core/evaluate_threshold.ts`（純粋ロジック本体・ゼロ依存・150行以内）
-- [ ] `tests/test_evaluate_threshold.ts`（正常系・境界値・異常系の単体テスト・150行以内）
-- [ ] テストを実行し、全パス（Verified Asset認定）を確認する
+## Phase 2: リファレンス実装＆3層実証（Core & Orchestrator）
+- [x] `atomic-core/types.ts`（統一接続プロトコルの共通型定義）
+- [x] `atomic-core/evaluate_threshold.ts` ＋ スキーマ ＋ 単体テスト
+- [x] `orchestrator/router.ts` ＋ `tests/test_router.ts`（薄い自動配線ルーター）
+- [x] `human-if/schemas/workflow.schema.json` ＋ `workflows/sample_rule.json`
+- [x] `human-if/ui/index.html`（3層ライブインスペクターUI）
 
 ---
 
-## Phase 3: Human-IF と AIオーケストレーションの接続（3層の実証）
-- [ ] `human-if/workflows/sample_rule.json`（人間が可視化・宣言する設定ファイル）
-- [ ] `orchestrator/router.ts`（宣言を読み取り `atomic-core` を配線する薄いルーター）
-- [ ] `human-if/ui/index.html`（ブラウザ上でローカル完結・可視化検証できる簡易UI）
+## Phase 3: OS非依存オフラインすれ違いP2P基盤（Offline Mesh & Ultrasonic）
+- [x] `atomic-core/p2p_gossip_merge.ts` ＋ 単体テスト（N:N バケツリレー同期エンジン）
+- [x] `atomic-core/acoustic_fsk_codec.ts` ＋ 単体テスト（17.2–19.0kHz 超音波変調・復調エンジン）
+- [x] `atomic-core/p2p_ack_retry.ts` ＋ 単体テスト（混雑・妨害時のACK確認＆再送計算エンジン）
+- [x] `atomic-core/estimate_mesh_latency.ts` ＋ 単体テスト（広域会場の伝播ラグ推定エンジン）
+- [x] `atomic-core/index.ts`（全5 Verified Asset の公開エントリーポイント統合）
+- [x] `orchestrator/web_audio_adapter.ts`（ノイズ抑制無効化済み Web Audio API アダプター）
+- [x] `human-if/ui/staff_board.html`（設備不要・現場スタッフ連絡網シミュレーターUI）
+- [x] `human-if/ui/ultrasonic_tester.html` ＋ `docs/05_ULTRASONIC_TEST_GUIDE.md`（実機テスター＆手順書）
 
 ---
 
-## Phase 4: 公開とエコシステム形成（Standardization）
-- [ ] GitHub にパブリックリポジトリ（例：`rhia-standard`）を作成して公開する
-- [ ] 第2・第3の汎用モジュール（計算・バリデーション・集計など）を同規格で追加する
-- [ ] SNS / YouTube等で「150行制限×統一I/Oによる壊れないAI開発手法」を発信する
+## Phase 4: 実機検証＆世界公開（Final Milestones）
+- [ ] `docs/05_ULTRASONIC_TEST_GUIDE.md` の手順でスマホ・PCの実機2台を使い、超音波の到達距離・ACK応答を検証する
+- [ ] GitHub にパブリックリポジトリ（例：`rhia-standard`）を作成し、規格と Verified Asset を世界へ公開する

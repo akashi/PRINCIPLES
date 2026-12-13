@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>RHIA Offline Staff Mesh Board (© 2026 mitsuhiro.akashi)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; max-width: 960px; margin: 20px auto; padding: 0 16px; }
+    h1 { font-size: 1.25rem; color: #38bdf8; margin-bottom: 4px; }
+    .sub { font-size: 0.85rem; color: #94a3b8; margin-bottom: 16px; }
+    .sync-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    button { background: #0284c7; color: #fff; border: none; border-radius: 6px; padding: 8px 14px; font-weight: bold; cursor: pointer; }
+    button:hover { background: #0369a1; }
+    .sync-btn { background: #059669; }
+    .sync-btn:hover { background: #047857; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .node { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 12px; }
+    .node h2 { font-size: 1rem; margin: 0 0 8px; color: #7dd3fc; }
+    .post-box { display: flex; gap: 6px; margin-bottom: 10px; }
+    input { flex: 1; background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 4px; padding: 6px; font-size: 0.85rem; }
+    .msg { background: #0f172a; border-left: 3px solid #38bdf8; padding: 8px; border-radius: 4px; margin-bottom: 8px; font-size: 0.82rem; }
+    .meta { color: #94a3b8; font-size: 0.72rem; margin-bottom: 3px; }
+    pre { background: #020617; border: 1px solid #334155; border-radius: 6px; padding: 10px; font-size: 0.78rem; color: #a7f3d0; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <h1>Offline Staff Mesh Board (N:N Gossip Relay Simulator)</h1>
+  <div class="sub">Equipment-Free Venue / Tunnel Communication — Powered by RHIA Atomic Core (© 2026 mitsuhiro.akashi)</div>
+
+  <div class="sync-bar">
+    <button class="sync-btn" onclick="passBy('A', 'B')">⇄ すれ違い: Staff A ⇔ Staff B</button>
+    <button class="sync-btn" onclick="passBy('B', 'C')">⇄ すれ違い: Staff B ⇔ Staff C</button>
+    <button class="sync-btn" onclick="passBy('A', 'C')">⇄ すれ違い: Staff A ⇔ Staff C</button>
+  </div>
+
+  <div class="grid">
+    <div class="node">
+      <h2>Staff A (入口ゲート)</h2>
+      <div class="post-box"><input id="inA" placeholder="連絡を入力..." /><button onclick="post('A')">発信</button></div>
+      <div id="listA"></div>
+    </div>
+    <div class="node">
+      <h2>Staff B (中央通路巡回)</h2>
+      <div class="post-box"><input id="inB" placeholder="連絡を入力..." /><button onclick="post('B')">発信</button></div>
+      <div id="listB"></div>
+    </div>
+    <div class="node">
+      <h2>Staff C (トンネル奥)</h2>
+      <div class="post-box"><input id="inC" placeholder="連絡を入力..." /><button onclick="post('C')">発信</button></div>
+      <div id="listC"></div>
+    </div>
+  </div>
+
+  <pre id="traceLog">Ready: 各スタッフからメッセージを発信し、「すれ違い」ボタンでバケツリレー同期を確認してください。</pre>
+
+  <script>
+    // Layer 3: Atomic Core (p2p_gossip_merge mirror)
+    function mergeGossipMessages({ payload, config, options }) {
+      const trace = [];
+      const maxHops = config?.maxHops ?? 10;
+      const map = new Map(payload.localMessages.map(m => [m.id, m]));
+      let added = 0;
+      for (const inc of payload.incomingMessages) {
+        if (inc.hops >= maxHops) continue;
+        if (!map.has(inc.id)) {
+          map.set(inc.id, { ...inc, hops: inc.hops + 1 });
+          added++;
+          if (options?.trace) trace.push(`Merged [${inc.id}] from ${inc.senderId} (hops: ${inc.hops + 1})`);
+        }
+      }
+      const mergedMessages = Array.from(map.values()).sort((a, b) => b.timestampMs - a.timestampMs);
+      return { ok: true, result: { mergedMessages, addedCount: added }, trace };
+    }
+
+    const state = { A: [], B: [], C: [] };
+    let seq = 1;
+
+    function post(staff) {
+      const input = document.getElementById('in' + staff);
+      if (!input.value.trim()) return;
+      state[staff].unshift({ id: `MSG-${seq++}`, senderId: `Staff ${staff}`, timestampMs: Date.now(), content: input.value.trim(), hops: 0 });
+      input.value = '';
+      render();
+    }
+
+    function passBy(p1, p2) {
+      const res1 = mergeGossipMessages({ payload: { localMessages: state[p1], incomingMessages: state[p2] }, options: { trace: true } });
+      const res2 = mergeGossipMessages({ payload: { localMessages: state[p2], incomingMessages: state[p1] }, options: { trace: true } });
+      state[p1] = res1.result.mergedMessages;
+      state[p2] = res2.result.mergedMessages;
+      const logs = [`[Proximity Sync: Staff ${p1} ⇔ Staff ${p2}]`, ...res1.trace.map(t => `To ${p1}: ${t}`), ...res2.trace.map(t => `To ${p2}: ${t}`)];
+      document.getElementById('traceLog').textContent = logs.length > 1 ? logs.join('\n') : `[Sync ${p1}⇔${p2}] 新規メッセージなし（既に同期済み）`;
+      render();
+    }
+
+    function render() {
+      for (const s of ['A', 'B', 'C']) {
+        document.getElementById('list' + s).innerHTML = state[s].map(m =>
+          `<div class="msg"><div class="meta">${m.id} | 発信: ${m.senderId} | 経由(Hops): ${m.hops}</div>${m.content}</div>`
+        ).join('');
+      }
+    }
+  </script>
+</body>
+</html>

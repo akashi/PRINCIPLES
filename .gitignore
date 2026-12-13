@@ -1,0 +1,25 @@
+# RHIA Standard Repository .gitignore
+# © 2026 mitsuhiro.akashi
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor & IDE directories
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local build & optional runtime artifacts
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# Logs & temporary debug files
+*.log
+npm-debug.log*
+.env
+.env.local
