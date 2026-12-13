@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org",
+  "$id": "https://rhia-standard.org",
+  "title": "evaluate_threshold",
+  "description": "Pure, zero-dependency threshold evaluation engine (RHIA Atomic Core v1.0).",
+  "type": "object",
+  "required": ["input", "output"],
+  "properties": {
+    "input": {
+      "type": "object",
+      "required": ["payload", "config"],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "required": ["value"],
+          "properties": {
+            "value": {
+              "type": "number",
+              "description": "Target finite number to evaluate."
+            }
+          },
+          "additionalProperties": false
+        },
+        "config": {
+          "type": "object",
+          "required": ["operator", "threshold"],
+          "properties": {
+            "operator": {
+              "type": "string",
+              "enum": [">", ">=", "<", "<=", "=="],
+              "description": "Comparison operator."
+            },
+            "threshold": {
+              "type": "number",
+              "description": "Reference threshold value."
+            },
+            "label": {
+              "type": "string",
+              "description": "Optional human-readable label for trace logs."
+            }
+          },
+          "additionalProperties": false
+        },
+        "options": {
+          "type": "object",
+          "properties": {
+            "trace": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "required": ["ok", "result", "error"],
+      "properties": {
+        "ok": { "type": "boolean" },
+        "result": {
+          "type": ["object", "null"],
+          "required": ["passed", "delta"],
+          "properties": {
+            "passed": { "type": "boolean" },
+            "delta": { "type": "number" }
+          },
+          "additionalProperties": false
+        },
+        "error": {
+          "type": ["object", "null"],
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "type": "string" },
+            "message": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "trace": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
+

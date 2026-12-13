@@ -1,0 +1,20 @@
+{
+  "$schema": "../schemas/workflow.schema.json",
+  "workflowId": "sample_quality_gate",
+  "title": "Sample Quality Gate Rule",
+  "description": "Evaluates whether an input score meets the minimum passing threshold.",
+  "options": {
+    "trace": true
+  },
+  "steps": [
+    {
+      "stepId": "step_1_threshold_check",
+      "moduleId": "evaluate_threshold",
+      "config": {
+        "operator": ">=",
+        "threshold": 70,
+        "label": "Minimum Passing Score"
+      }
+    }
+  ]
+}

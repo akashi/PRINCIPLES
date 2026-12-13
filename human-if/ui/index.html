@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>RHIA Human-IF Visualizer (© 2026 mitsuhiro.akashi)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; max-width: 820px; margin: 24px auto; padding: 0 16px; }
+    h1 { font-size: 1.3rem; color: #38bdf8; margin-bottom: 4px; }
+    .sub { font-size: 0.85rem; color: #94a3b8; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 16px; }
+    .card h2 { font-size: 0.95rem; margin: 0 0 12px; color: #7dd3fc; border-bottom: 1px solid #334155; padding-bottom: 6px; }
+    label { display: block; font-size: 0.8rem; color: #cbd5e1; margin-top: 10px; }
+    input, select { width: 100%; box-sizing: border-box; background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 4px; padding: 6px 8px; margin-top: 4px; }
+    pre { background: #020617; border: 1px solid #334155; border-radius: 6px; padding: 10px; font-size: 0.8rem; overflow-x: auto; color: #a7f3d0; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-weight: bold; font-size: 0.85rem; }
+    .pass { background: #065f46; color: #6ee7b7; }
+    .fail { background: #7f1d1d; color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <h1>RHIA Human-IF Visualizer</h1>
+  <div class="sub">Reusable & Human-Interface Architecture — 3-Layer Live Inspector (© 2026 mitsuhiro.akashi)</div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Layer 1: Human-IF (Declarative Config & Input)</h2>
+      <label>Target Input Value (payload.value)</label>
+      <input type="number" id="val" value="75" oninput="run()" />
+      <label>Operator (config.operator)</label>
+      <select id="op" onchange="run()">
+        <option value=">=" selected>&gt;= (以上)</option>
+        <option value=">">&gt; (より大きい)</option>
+        <option value="<=">&lt;= (以下)</option>
+        <option value="<">&lt; (未満)</option>
+        <option value="==">== (一致)</option>
+      </select>
+      <label>Threshold (config.threshold)</label>
+      <input type="number" id="th" value="70" oninput="run()" />
+      <label>Live Workflow JSON (sample_rule.json)</label>
+      <pre id="wfView"></pre>
+    </div>
+
+    <div class="card">
+      <h2>Layer 2 & 3: Router & Atomic Core Trace</h2>
+      <div>Status: <span id="statusBadge" class="badge pass">PASS</span></div>
+      <label>Execution Output (Universal Envelope)</label>
+      <pre id="outView"></pre>
+      <label>Explainable Trace (Article IV)</label>
+      <pre id="traceView"></pre>
+    </div>
+  </div>
+
+  <script>
+    // Layer 3: Atomic Core (evaluate_threshold mirror)
+    function evaluateThreshold({ payload, config, options }) {
+      const trace = [];
+      if (!Number.isFinite(payload.value) || !Number.isFinite(config.threshold)) {
+        return { ok: false, result: null, error: { code: 'INVALID_INPUT', message: 'Finite number required.' } };
+      }
+      if (options?.trace) trace.push(`Rule [${config.label}]: evaluating ${payload.value} ${config.operator} ${config.threshold}`);
+      const delta = Number((payload.value - config.threshold).toFixed(10));
+      const ops = { '>': (a, b) => a > b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, '==': (a, b) => a === b };
+      const passed = ops[config.operator](payload.value, config.threshold);
+      if (options?.trace) trace.push(`Delta calculated: ${delta >= 0 ? '+' + delta : delta} (passed: ${passed})`);
+      return { ok: true, result: { passed, delta }, error: null, trace };
+    }
+
+    // Layer 2: Orchestrator Router
+    function run() {
+      const workflow = {
+        workflowId: 'sample_quality_gate',
+        options: { trace: true },
+        steps: [{
+          stepId: 'step_1',
+          moduleId: 'evaluate_threshold',
+          config: { operator: document.getElementById('op').value, threshold: Number(document.getElementById('th').value), label: 'Minimum Passing Score' }
+        }]
+      };
+      document.getElementById('wfView').textContent = JSON.stringify(workflow, null, 2);
+
+      const payload = { value: Number(document.getElementById('val').value) };
+      const out = evaluateThreshold({ payload, config: workflow.steps[0].config, options: workflow.options });
+
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = out.ok && out.result.passed ? 'PASS' : 'FAIL';
+      badge.className = 'badge ' + (out.ok && out.result.passed ? 'pass' : 'fail');
+      document.getElementById('outView').textContent = JSON.stringify(out, null, 2);
+      document.getElementById('traceView').textContent = (out.trace || ['No trace']).join('\n');
+    }
+    run();
+  </script>
+</body>
+</html>
